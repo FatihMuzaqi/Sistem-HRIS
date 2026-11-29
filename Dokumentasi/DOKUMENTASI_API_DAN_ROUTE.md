@@ -192,3 +192,62 @@
 | `GET` | `/Kinerja/DetailPenilaian/{id}` | Terautentikasi (HRD, Manager, Karyawan Bersangkutan) | Lembar resmi evaluasi kinerja karyawan, rincian skor indikator, tanda tangan evaluator, siap print/PDF |
 | `GET` | `/Kinerja/Laporan` | `SuperAdmin`, `HRD`, `Manager` | Laporan analitik performa kerja karyawan dengan filter departemen, karyawan, dan tahun |
 | `GET` | `/Kinerja/RiwayatSaya` | Terautentikasi (ESS Karyawan) | Portal riwayat evaluasi performa mandiri karyawan |
+
+---
+
+### 2.12 Modul Pelatihan & Sertifikasi (`PelatihanController`)
+| HTTP Method | Route URL | Hak Akses | Deskripsi |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/Pelatihan` | `SuperAdmin`, `HRD`, `Manager` *(Karyawan -> redirect RiwayatSaya)* | Dashboard analitik pelatihan: metrik program aktif, peserta terdaftar, sertifikat terbit, biaya investasi, grafik kelulusan |
+| `GET` | `/Pelatihan/Program` | `SuperAdmin`, `HRD`, `Manager` | Katalog program pelatihan/workshop dengan filter status, departemen, metode |
+| `GET` | `/Pelatihan/TambahProgram` | `SuperAdmin`, `HRD` | Form pembuatan program pelatihan baru |
+| `POST` | `/Pelatihan/TambahProgram` | `SuperAdmin`, `HRD` | Menyimpan program pelatihan baru dengan kode unik |
+| `GET` | `/Pelatihan/UbahProgram/{id}` | `SuperAdmin`, `HRD` | Form ubah data dan kapasitas program pelatihan |
+| `POST` | `/Pelatihan/UbahProgram/{id}` | `SuperAdmin`, `HRD` | Menyimpan pembaruan program pelatihan |
+| `GET` | `/Pelatihan/DetailProgram/{id}` | `SuperAdmin`, `HRD`, `Manager` | Detail program: jadwal, instruktur, biaya, roster peserta, modal evaluasi nilai/kelulusan, pendaftaran peserta |
+| `POST` | `/Pelatihan/HapusProgram/{id}` | `SuperAdmin`, `HRD` | Soft delete program pelatihan jika belum ada peserta |
+| `POST` | `/Pelatihan/DaftarPeserta` | `SuperAdmin`, `HRD` | Mendaftarkan karyawan secara individu ke program pelatihan |
+| `POST` | `/Pelatihan/DaftarPesertaMassal` | `SuperAdmin`, `HRD` | Mendaftarkan seluruh karyawan satu departemen ke program pelatihan |
+| `POST` | `/Pelatihan/PerbaruiStatusPeserta` | `SuperAdmin`, `HRD` | Evaluasi nilai & status peserta (Lulus otomatis menerbitkan sertifikat resmi) |
+| `POST` | `/Pelatihan/HapusPeserta` | `SuperAdmin`, `HRD` | Membatalkan keikutsertaan peserta dari program |
+| `GET` | `/Pelatihan/Sertifikat/{id}` | Terautentikasi (Sertifikat Penerima/HRD) | Lembar cetak resmi sertifikat kelulusan printable ber-kode verifikasi unik |
+| `GET` | `/Pelatihan/RiwayatSaya` | Terautentikasi (ESS Karyawan) | Portal mandiri rekam jejak pelatihan & sertifikat milik karyawan login |
+
+---
+
+### 2.13 Modul Manajemen Aset & Inventaris (`AsetController`)
+| HTTP Method | Route URL | Hak Akses | Deskripsi |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/Aset` | `SuperAdmin`, `HRD`, `Manager` *(Karyawan -> redirect RiwayatSaya)* | Dashboard manajemen aset: total unit, nilai inventaris, status peminjaman, grafik kondisi |
+| `GET` | `/Aset/Daftar` | `SuperAdmin`, `HRD`, `Manager` | Tabel inventaris aset dengan filter kategori, status, kondisi, pencarian nomor/nama aset |
+| `GET` | `/Aset/TambahAset` | `SuperAdmin`, `HRD` | Form registrasi unit aset/peralatan kantor baru |
+| `POST` | `/Aset/TambahAset` | `SuperAdmin`, `HRD` | Menyimpan data unit aset baru dengan nomor aset unik per tenant |
+| `GET` | `/Aset/UbahAset/{id}` | `SuperAdmin`, `HRD` | Form ubah informasi dan spesifikasi teknis aset |
+| `POST` | `/Aset/UbahAset/{id}` | `SuperAdmin`, `HRD` | Menyimpan perubahan data aset |
+| `GET` | `/Aset/DetailAset/{id}` | `SuperAdmin`, `HRD`, `Manager` | Rincian aset, status pemegang saat ini, riwayat BAST penyerahan, dan jejak audit aktivitas |
+| `POST` | `/Aset/HapusAset/{id}` | `SuperAdmin`, `HRD` | Hapus aset (ditolak jika sedang berstatus dipinjamkan) |
+| `POST` | `/Aset/SerahkanAset` | `SuperAdmin`, `HRD` | Menerbitkan BAST penyerahan fasilitas kerja ke karyawan dalam transaksi atomik |
+| `POST` | `/Aset/KembalikanAset` | `SuperAdmin`, `HRD` | Memproses penerimaan pengembalian aset ke gudang, evaluasi kondisi, dan audit log |
+| `GET` | `/Aset/RiwayatSaya` | Terautentikasi (ESS Karyawan) | Portal ESS daftar aset fasilitas kerja yang sedang dipegang oleh karyawan login |
+
+---
+
+### 2.14 Pusat Laporan & Analitik Eksekutif (`LaporanController`)
+| HTTP Method | Route URL | Hak Akses | Deskripsi |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/Laporan` | `SuperAdmin`, `HRD`, `Manager`, `Finance` | Executive Hub: Dashboard terpusat akses 11 modul laporan analitik HRIS |
+| `GET` | `/Laporan/Karyawan` | `SuperAdmin`, `HRD`, `Manager` | Laporan data master karyawan, filter departemen, status kepegawaian, pagination |
+| `GET` | `/Laporan/EksporKaryawan` | `SuperAdmin`, `HRD`, `Manager` | Ekspor CSV ber-BOM UTF-8 data master karyawan |
+| `GET` | `/Laporan/Departemen` | `SuperAdmin`, `HRD`, `Manager` | Laporan distribusi kepegawaian per departemen (status tetap, kontrak, gender) |
+| `GET` | `/Laporan/Kehadiran` | `SuperAdmin`, `HRD`, `Manager` | Laporan rekap presensi masuk/pulang, status hadir/izin/sakit/alpa, filter periode |
+| `GET` | `/Laporan/EksporKehadiran` | `SuperAdmin`, `HRD`, `Manager` | Ekspor CSV ber-BOM UTF-8 rekapitulasi kehadiran |
+| `GET` | `/Laporan/Keterlambatan` | `SuperAdmin`, `HRD`, `Manager` | Analisis kasus keterlambatan masuk kerja, akumulasi menit, estimasi denda |
+| `GET` | `/Laporan/Lembur` | `SuperAdmin`, `HRD`, `Manager` | Laporan akumulasi jam kerja lembur disetujui, estimasi kompensasi upah |
+| `GET` | `/Laporan/Cuti` | `SuperAdmin`, `HRD`, `Manager` | Laporan pengajuan dan saldo penggunaan cuti karyawan per jenis cuti |
+| `GET` | `/Laporan/Penggajian` | `SuperAdmin`, `HRD`, `Finance` | Laporan rekapitulasi kompensasi & payroll: gaji pokok, tunjangan, lembur, potongan |
+| `GET` | `/Laporan/EksporPenggajian` | `SuperAdmin`, `HRD`, `Finance` | Ekspor CSV rekap payroll standar transfer perbankan |
+| `GET` | `/Laporan/Rekrutmen` | `SuperAdmin`, `HRD`, `Manager` | Laporan pipeline rekrutmen: lowongan, pelamar, rasio kelulusan seleksi |
+| `GET` | `/Laporan/Kinerja` | `SuperAdmin`, `HRD`, `Manager` | Laporan evaluasi kinerja: distribusi predikat A-E, rata-rata skor KPI departemen |
+| `GET` | `/Laporan/Pelatihan` | `SuperAdmin`, `HRD`, `Manager` | Laporan pengembangan SDM: partisipasi program, kelulusan, sertifikat terbit |
+| `GET` | `/Laporan/Aset` | `SuperAdmin`, `HRD`, `Manager` | Laporan inventaris aset, kondisi fisik, sebaran unit, total nilai aset perusahaan |
+| `GET` | `/Laporan/EksporAset` | `SuperAdmin`, `HRD`, `Manager` | Ekspor CSV inventaris dan nilai buku aset perusahaan |

@@ -629,6 +629,147 @@ Setiap entitas bisnis mewarisi kolom-kolom standar berikut:
 
 ---
 
+### 3.7 Tabel Modul Pelatihan & Sertifikasi (Fase 6 - Terimplementasi)
+
+```
+┌────────────────────────────────────────────────────────┐
+│                      Perusahaan                        │
+└───────┬────────────────────────┬───────────────────────┘
+        │ 1:N                    │ 1:N
+        ▼                        ▼
+┌──────────────────┐     ┌──────────────────┐
+│ ProgramPelatihan │◄────┤ PesertaPelatihan │
+└──────────────────┘     └───────┬──────────┘
+                                 │ 1:1
+                                 ▼
+                         ┌──────────────────┐
+                         │SertifikatPelatihan│
+                         └──────────────────┘
+```
+
+1. **`ProgramPelatihan`**:
+   * `Id` (GUID, PK)
+   * `PerusahaanId` (GUID, FK `Perusahaan`)
+   * `KodeProgram` (VARCHAR(50), NOT NULL)
+   * `NamaProgram` (VARCHAR(150), NOT NULL)
+   * `Deskripsi` (TEXT, NOT NULL)
+   * `Penyelenggara` (VARCHAR(150), NOT NULL)
+   * `Instruktur` (VARCHAR(150), NOT NULL)
+   * `Metode` (INT: 1=InHouse, 2=External, 3=Online, 4=Blended)
+   * `LokasiAtauTautan` (VARCHAR(255), NOT NULL)
+   * `TanggalMulai` (DATE, NOT NULL)
+   * `TanggalSelesai` (DATE, NOT NULL)
+   * `TotalJam` (DECIMAL(5,2), NOT NULL)
+   * `BiayaPerPeserta` (DECIMAL(18,2), Default 0)
+   * `MaksimalPeserta` (INT, Default 20)
+   * `DepartemenId` (GUID, FK `Departemen`, NULL, `OnDelete: SetNull`)
+   * `Status` (INT: 1=Draf, 2=PendaftaranDibuka, 3=PendaftaranDitutup, 4=Berjalan, 5=Selesai, 6=Dibatalkan)
+   * Kolom Audit & Soft Delete
+   * Unique Index: `(PerusahaanId, KodeProgram)`
+
+2. **`PesertaPelatihan`**:
+   * `Id` (GUID, PK)
+   * `PerusahaanId` (GUID, FK `Perusahaan`)
+   * `ProgramPelatihanId` (GUID, FK `ProgramPelatihan`, `OnDelete: Cascade`)
+   * `KaryawanId` (GUID, FK `Karyawan`, `OnDelete: Restrict`)
+   * `TanggalDidaftarkan` (DATE, NOT NULL)
+   * `StatusKeikutsertaan` (INT: 1=Terdaftar, 2=SedangMengikuti, 3=Lulus, 4=TidakLulus, 5=Batal)
+   * `NilaiAkhir` (DECIMAL(5,2), NULL)
+   * `Catatan` (VARCHAR(500), NULL)
+   * `TanggalSelesai` (DATE, NULL)
+   * Kolom Audit & Soft Delete
+   * Unique Index: `(ProgramPelatihanId, KaryawanId)`
+
+3. **`SertifikatPelatihan`**:
+   * `Id` (GUID, PK)
+   * `PerusahaanId` (GUID, FK `Perusahaan`)
+   * `PesertaPelatihanId` (GUID, FK `PesertaPelatihan`, Unique 1:1, `OnDelete: Cascade`)
+   * `NomorSertifikat` (VARCHAR(50), NOT NULL)
+   * `KodeVerifikasi` (VARCHAR(50), NOT NULL, Unique)
+   * `JudulSertifikat` (VARCHAR(200), NOT NULL)
+   * `PenerbitSertifikat` (VARCHAR(150), NOT NULL)
+   * `TanggalTerbit` (DATE, NOT NULL)
+   * `TanggalKedaluwarsa` (DATE, NULL)
+   * `FileSertifikat` (VARCHAR(500), NULL)
+   * `Catatan` (VARCHAR(500), NULL)
+   * Kolom Audit & Soft Delete
+   * Unique Index: `(KodeVerifikasi)`, `(NomorSertifikat)`
+
+---
+
+### 3.8 Tabel Modul Manajemen Aset (Fase 6 - Terimplementasi)
+
+```
+┌────────────────────────────────────────────────────────┐
+│                      Perusahaan                        │
+└───────┬────────────────────────┬───────────────────────┘
+        │ 1:N                    │ 1:N
+        ▼                        ▼
+┌──────────────────┐     ┌──────────────────┐
+│  AsetPerusahaan  │◄────┤  PenyerahanAset  │
+└───────┬──────────┘     └──────────────────┘
+        │ 1:N
+        ▼
+┌──────────────────┐
+│   RiwayatAset    │
+└──────────────────┘
+```
+
+1. **`AsetPerusahaan`**:
+   * `Id` (GUID, PK)
+   * `PerusahaanId` (GUID, FK `Perusahaan`)
+   * `NomorAset` (VARCHAR(50), NOT NULL)
+   * `NamaAset` (VARCHAR(150), NOT NULL)
+   * `Kategori` (INT: 1=ElektronikLaptop, 2=PeralatanKantor, 3=KendaraanOperasional, 4=Furniture, 5=LisensiPerangkatLunak, 6=Lainnya)
+   * `MerkModel` (VARCHAR(100), NULL)
+   * `NomorSeri` (VARCHAR(100), NULL)
+   * `TanggalPembelian` (DATE, NOT NULL)
+   * `NilaiPerolehan` (DECIMAL(18,2), NOT NULL)
+   * `Kondisi` (INT: 1=SangatBaik, 2=Baik, 3=RusakRingan, 4=RusakBerat, 5=Hilang)
+   * `Status` (INT: 1=Tersedia, 2=Digunakan, 3=DalamPerbaikan, 4=Dihapuskan)
+   * `LokasiPenyimpanan` (VARCHAR(100), NOT NULL)
+   * `DeskripsiSpesifikasi` (TEXT, NULL)
+   * `PemegangSaatIniId` (GUID, FK `Karyawan`, NULL, `OnDelete: SetNull`)
+   * Kolom Audit & Soft Delete
+   * Unique Index: `(PerusahaanId, NomorAset)`
+
+2. **`PenyerahanAset` (Dokumen BAST)**:
+   * `Id` (GUID, PK)
+   * `PerusahaanId` (GUID, FK `Perusahaan`)
+   * `AsetPerusahaanId` (GUID, FK `AsetPerusahaan`, `OnDelete: Restrict`)
+   * `KaryawanId` (GUID, FK `Karyawan`, `OnDelete: Restrict`)
+   * `NomorDokumen` (VARCHAR(50), NOT NULL)
+   * `TanggalPenyerahan` (DATE, NOT NULL)
+   * `TanggalTargetPengembalian` (DATE, NULL)
+   * `TanggalRealisasiPengembalian` (DATE, NULL)
+   * `KondisiSaatPenyerahan` (INT: KondisiAset)
+   * `KondisiSaatPengembalian` (INT: KondisiAset, NULL)
+   * `StatusPeminjaman` (VARCHAR(50), NOT NULL) - *Aktif / Dikembalikan*
+   * `KelengkapanAset` (VARCHAR(255), NULL)
+   * `CatatanPenyerahan` (VARCHAR(500), NULL)
+   * `CatatanPengembalian` (VARCHAR(500), NULL)
+   * `DiserahkanOlehId` (GUID, FK `Pengguna`, NOT NULL)
+   * `DiterimaKembaliOlehId` (GUID, FK `Pengguna`, NULL)
+   * Kolom Audit & Soft Delete
+   * Index: `(PerusahaanId, AsetPerusahaanId)`, `(PerusahaanId, KaryawanId)`
+
+3. **`RiwayatAset` (Audit Trail)**:
+   * `Id` (GUID, PK)
+   * `PerusahaanId` (GUID, FK `Perusahaan`)
+   * `AsetPerusahaanId` (GUID, FK `AsetPerusahaan`, `OnDelete: Cascade`)
+   * `TipeAktivitas` (INT: 1=Pengadaan, 2=Penyerahan, 3=Pengembalian, 4=Perbaikan, 5=MutasiLokasi, 6=Penghapusan)
+   * `TanggalAktivitas` (DATETIME, NOT NULL)
+   * `KaryawanTerkaitId` (GUID, FK `Karyawan`, NULL)
+   * `NamaPetugas` (VARCHAR(150), NOT NULL)
+   * `KondisiSebelumnya` (INT: KondisiAset)
+   * `KondisiTerbaru` (INT: KondisiAset)
+   * `Deskripsi` (TEXT, NOT NULL)
+   * `BiayaPerbaikan` (DECIMAL(18,2), Default 0)
+   * Kolom Audit & Soft Delete
+   * Index: `(AsetPerusahaanId)`
+
+---
+
 ## 4. Integritas Relasi & Constraint
 * **Foreign Key**: Menjaga integritas referensial data.
 * **Cascade Delete Rules**: Restrict / No Action pada entitas data master utama guna mencegah penghapusan data transaksi historis saat master dihapus.
@@ -640,3 +781,7 @@ Setiap entitas bisnis mewarisi kolom-kolom standar berikut:
   * `Kehadiran.(PerusahaanId, KaryawanId, Tanggal)`
   * `JenisCuti.(PerusahaanId, KodeJenisCuti)`
   * `SaldoCuti.(PerusahaanId, KaryawanId, JenisCutiId, PeriodeTahun)`
+  * `ProgramPelatihan.(PerusahaanId, KodeProgram)`
+  * `PesertaPelatihan.(ProgramPelatihanId, KaryawanId)`
+  * `SertifikatPelatihan.(KodeVerifikasi)`
+  * `AsetPerusahaan.(PerusahaanId, NomorAset)`

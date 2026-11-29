@@ -328,9 +328,93 @@ Dokumen ini mencatat log kronologis tahapan implementasi, perubahan arsitektur, 
 
 ---
 
-## [Fase 6] — Modul Pelatihan, Sertifikasi & Offboarding
-**Status**: ⏳ Siap Dikerjakan
-* Modul Pelatihan & Sertifikasi Karyawan (Training & Development)
-* Modul Offboarding & Resign / Terminasi Karyawan
-* Surat Keterangan Kerja (Paklaring)
-* Serah Terima Aset & Inventaris Perusahaan
+## [Fase 6] — Modul Pelatihan, Manajemen Aset & Pusat Laporan Eksekutif (SELESAI)
+**Tanggal**: 29 November 2026  
+**Status**: ✅ SELESAI (100% Lulus Pengujian Unit & Integrasi Otomatis)
+
+### Rincian Implementasi:
+1. **Model Database & Entitas (`Models/Entitas/`)**:
+   * **Modul Pelatihan & Pengembangan SDM**:
+     - `ProgramPelatihan`: Katalog program pelatihan/workshop (`KodeProgram`, `NamaProgram`, `Deskripsi`, `Penyelenggara`, `Instruktur`, `Metode` [InHouse/External/Online/Blended], `LokasiAtauTautan`, `TanggalMulai`, `TanggalSelesai`, `TotalJam`, `BiayaPerPeserta`, `MaksimalPeserta`, `Status` [Draf/PendaftaranDibuka/PendaftaranDitutup/Berjalan/Selesai/Dibatalkan]).
+     - `PesertaPelatihan`: Data pendaftaran peserta individu/massal (`ProgramPelatihanId`, `KaryawanId`, `TanggalDidaftarkan`, `StatusKeikutsertaan` [Terdaftar/SedangMengikuti/Lulus/TidakLulus/Batal], `NilaiAkhir`, `Catatan`, `TanggalSelesai`).
+     - `SertifikatPelatihan`: Penerbitan sertifikat resmi kelulusan (`NomorSertifikat` unik berformat `CERT-YYYY-XXXXX`, `KodeVerifikasi` acak 12-karakter unik untuk validasi keaslian, `JudulSertifikat`, `PenerbitSertifikat`, `TanggalTerbit`, `TanggalKedaluwarsa`, `Catatan`).
+   * **Modul Manajemen Aset & Inventaris Perusahaan**:
+     - `AsetPerusahaan`: Master aset dan peralatan kantor (`NomorAset` unik per tenant, `NamaAset`, `Kategori` [ElektronikLaptop/PeralatanKantor/KendaraanOperasional/Furniture/LisensiPerangkatLunak/Lainnya], `MerkModel`, `NomorSeri`, `TanggalPembelian`, `NilaiPerolehan`, `Kondisi` [SangatBaik/Baik/RusakRingan/RusakBerat/Hilang], `Status` [Tersedia/Digunakan/DalamPerbaikan/Dihapuskan], `LokasiPenyimpanan`, `DeskripsiSpesifikasi`, `PemegangSaatIniId`).
+     - `PenyerahanAset`: Dokumen Berita Acara Serah Terima (BAST) peminjaman fasilitas ke karyawan (`AsetPerusahaanId`, `KaryawanId`, `NomorDokumen` BAST, `TanggalPenyerahan`, `TanggalTargetPengembalian`, `TanggalRealisasiPengembalian`, `KondisiSaatPenyerahan`, `KondisiSaatPengembalian`, `StatusPeminjaman` [Aktif/Dikembalikan], `KelengkapanAset`, `CatatanPenyerahan`, `CatatanPengembalian`, `DiserahkanOlehId`, `DiterimaKembaliOlehId`).
+     - `RiwayatAset`: Jejak audit siklus hidup aset (`AsetPerusahaanId`, `TipeAktivitas` [Pengadaan/Penyerahan/Pengembalian/Perbaikan/MutasiLokasi/Penghapusan], `TanggalAktivitas`, `KaryawanTerkaitId`, `NamaPetugas`, `KondisiSebelumnya`, `KondisiTerbaru`, `Deskripsi`, `BiayaPerbaikan`).
+   * **Pusat Laporan & Analitik Terpadu (11 Sub-Laporan)**:
+     - Laporan Master Karyawan, Distribusi Departemen, Kehadiran Harian, Keterlambatan, Lembur, Penggunaan Cuti, Penggajian Bulanan, Rekrutmen & Pelamar, Evaluasi Kinerja KPI, Pelatihan & Pengembangan SDM, serta Inventaris & Nilai Aset.
+     - Mesin Ekspor CSV ber-BOM UTF-8 anti-corrupt pada Microsoft Excel.
+   * Migrasi EF Core: `TambahModulPelatihanDanAset` diterapkan bersih ke MySQL / MariaDB (`sistemhrd_db`) dengan foreign keys, cascading index, dan Global Query Filter multi-tenant.
+
+2. **Service Layer (`Services/`)**:
+   * `ILayananPelatihan` & `LayananPelatihan`: CRUD program pelatihan, pendaftaran peserta per departemen/individu, pencegahan duplikasi peserta, evaluasi skor & kelulusan otomatis, penerbitan sertifikat digital ber-kode verifikasi unik, dan portal ESS riwayat pelatihan karyawan.
+   * `ILayananManajemenAset` & `LayananManajemenAset`: CRUD inventaris aset, pencatatan BAST serah terima karyawan berantai atomik (`BeginTransactionAsync`), pencatatan pengembalian aset ke gudang, audit trail aktivitas, serta ESS pemegang aset.
+   * `ILayananLaporanPusat` & `LayananLaporanPusat`: Agregasi metrik analitik eksekutif lintas modul, kalkulasi statistik, filter dinamis periode & departemen, pagination server-side, dan ekspor CSV standar transfer data.
+
+3. **Controllers & Razor Views (UI/UX Emerald Theme)**:
+   * `PelatihanController`: `/Pelatihan` (Dashboard statistik & grafik), `/Pelatihan/Program` (Katalog), `/Pelatihan/TambahProgram`, `/Pelatihan/UbahProgram`, `/Pelatihan/DetailProgram` (Roster peserta, modal evaluasi nilai & kelulusan), `/Pelatihan/Sertifikat/{id}` (Lembar sertifikat kelulusan printable), `/Pelatihan/RiwayatSaya` (Portal ESS karyawan).
+   * `AsetController`: `/Aset` (Dashboard inventaris & grafik kondisi), `/Aset/Daftar` (Tabel inventaris), `/Aset/TambahAset`, `/Aset/UbahAset`, `/Aset/DetailAset` (Modal serah terima BAST & modal pengembalian aset, tab riwayat penyerahan & jejak audit), `/Aset/RiwayatSaya` (Portal ESS aset pegangan).
+   * `LaporanController`: `/Laporan` (Executive Hub 11 kategori laporan), `/Laporan/Karyawan`, `/Laporan/Departemen`, `/Laporan/Kehadiran`, `/Laporan/Keterlambatan`, `/Laporan/Lembur`, `/Laporan/Cuti`, `/Laporan/Penggajian`, `/Laporan/Rekrutmen`, `/Laporan/Kinerja`, `/Laporan/Pelatihan`, `/Laporan/Aset`, serta 4 endpoint ekspor CSV (`/Laporan/EksporKaryawan`, `/Laporan/EksporKehadiran`, `/Laporan/EksporPenggajian`, `/Laporan/EksporAset`).
+
+4. **Unit Tests (`SistemHRD.Tests`)**:
+   * Total 31 Unit Tests xUnit (`UjiPelatihanDanAset.cs` & `UjiPenilaianKinerja.cs` & `UjiKalkulatorGaji.cs`):
+     - Validasi status awal program pelatihan (Draf -> PendaftaranDibuka).
+     - Pembatasan kapasitas maksimum peserta kelas pelatihan.
+     - Penilaian kelulusan peserta otomatis menerbitkan sertifikat resmi.
+     - Penilaian tidak lulus tidak menerbitkan sertifikat.
+     - Kode verifikasi sertifikat unik berformat 12-karakter alfanumerik.
+     - Penyerahan aset memperbarui status menjadi Digunakan dan mengikat pemegang.
+     - Pengembalian aset dalam kondisi rusak berat mengubah status menjadi DalamPerbaikan.
+     - Pengembalian aset kondisi hilang mengubah status menjadi Dihapuskan.
+     - Ekspor CSV menyertakan UTF-8 BOM byte marker (`0xEF, 0xBB, 0xBF`).
+   * Hasil: **Passed: 31, Failed: 0, Skipped: 0 (100% Lulus)**.
+
+5. **Pengujian Integrasi End-to-End (`test_phase6.ps1`)**:
+   * Total 45 Skenario Pengujian Otomatis Lulus 100%:
+     1. Login HRD Tenant 1. *(LULUS)*
+     2. Akses Dashboard Pelatihan (HTTP 200). *(LULUS)*
+     3. Akses Katalog Program Pelatihan. *(LULUS)*
+     4. Tambah Program Pelatihan Baru (302 Redirect). *(LULUS)*
+     5. Dapatkan ID Program Pelatihan Baru. *(LULUS)*
+     6. Akses Detail Program Pelatihan. *(LULUS)*
+     7. Dapatkan KaryawanId Rian Pratama. *(LULUS)*
+     8. Daftarkan Karyawan ke Program Pelatihan. *(LULUS)*
+     9. Dapatkan PesertaId Terdaftar. *(LULUS)*
+     10. Evaluasi Peserta Dinyatakan Lulus. *(LULUS)*
+     11. Sertifikat Kelulusan Resmi Otomatis Terbit. *(LULUS)*
+     12. Tampilan Lembar Sertifikat Resmi Printable. *(LULUS)*
+     13. Akses Dashboard Inventaris Aset. *(LULUS)*
+     14. Akses Daftar Inventaris Aset. *(LULUS)*
+     15. Tambah Aset Inventaris Baru. *(LULUS)*
+     16. Dapatkan ID Aset Baru. *(LULUS)*
+     17. Akses Detail Aset. *(LULUS)*
+     18. Serahkan Aset ke Karyawan BAST. *(LULUS)*
+     19. Verifikasi Status Aset Terkini 'Digunakan'. *(LULUS)*
+     20. Dapatkan PenyerahanAsetId Aktif. *(LULUS)*
+     21. Kembalikan Aset ke Gudang. *(LULUS)*
+     22. Verifikasi Status Aset Kembali 'Tersedia di Gudang'. *(LULUS)*
+     23. Akses Pusat Laporan Eksekutif. *(LULUS)*
+     24. Akses Laporan Data Karyawan. *(LULUS)*
+     25. Ekspor CSV Data Karyawan. *(LULUS)*
+     26. Akses Laporan Distribusi Departemen. *(LULUS)*
+     27. Akses Laporan Kehadiran. *(LULUS)*
+     28. Ekspor CSV Kehadiran. *(LULUS)*
+     29. Akses Laporan Keterlambatan. *(LULUS)*
+     30. Akses Laporan Lembur. *(LULUS)*
+     31. Akses Laporan Penggunaan Cuti. *(LULUS)*
+     32. Akses Laporan Penggajian / Payroll. *(LULUS)*
+     33. Ekspor CSV Penggajian. *(LULUS)*
+     34. Akses Laporan Rekrutmen. *(LULUS)*
+     35. Akses Laporan Evaluasi Kinerja KPI. *(LULUS)*
+     36. Akses Laporan Pelatihan. *(LULUS)*
+     37. Akses Laporan Inventaris Aset. *(LULUS)*
+     38. Ekspor CSV Aset. *(LULUS)*
+     39. Login Karyawan Rian Pratama ESS. *(LULUS)*
+     40. Akses ESS Riwayat Pelatihan & Sertifikat. *(LULUS)*
+     41. Akses ESS Aset Pegangan Saya. *(LULUS)*
+     42. Login HRD Tenant 2 (PT Maju Bersama Digital). *(LULUS)*
+     43. Isolasi Multi-Tenant: Tenant 2 Dilarang Melihat Program Tenant 1. *(LULUS)*
+     44. Isolasi Multi-Tenant: Tenant 2 Dilarang Melihat Aset Tenant 1. *(LULUS)*
+     45. Manipulasi URL: Akses Lintas Perusahaan Ditolak / Dialihkan. *(LULUS)*
+   * Hasil: **Passed: 45, Failed: 0 (100% Lulus)**.
