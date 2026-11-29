@@ -1,0 +1,89 @@
+@model SistemHRD.ViewModels.FormTambahPenggunaViewModel
+@{
+    ViewData["Title"] = "Tambah Pengguna";
+    Layout = "_Layout";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex align-items-center justify-content-between pb-3 mb-4 border-bottom">
+            <div>
+                <h4 class="fw-bold mb-1 text-dark">
+                    <i data-lucide="user-plus" class="me-2 text-success" style="width:24px;height:24px;display:inline-block;vertical-align:text-bottom;"></i>
+                    Tambah Pengguna Sistem
+                </h4>
+                <div class="text-muted small">Registrasi akun baru, penentuan hak akses peran (Role), dan afiliasi perusahaan.</div>
+            </div>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i data-lucide="arrow-left" class="me-1" style="width:16px;height:16px;display:inline-block;vertical-align:text-bottom;"></i>
+                Kembali
+            </a>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <form asp-action="Tambah" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="NamaLengkap" class="form-label fw-semibold">Nama Lengkap <span class="text-danger">*</span></label>
+                            <input asp-for="NamaLengkap" class="form-control" placeholder="Nama lengkap pengguna" />
+                            <span asp-validation-for="NamaLengkap" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Email" class="form-label fw-semibold">Email Pengguna <span class="text-danger">*</span></label>
+                            <input asp-for="Email" type="email" class="form-control" placeholder="nama@perusahaan.co.id" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="NomorTelepon" class="form-label fw-semibold">Nomor Telepon / WhatsApp</label>
+                            <input asp-for="NomorTelepon" class="form-control" placeholder="08123456789" />
+                            <span asp-validation-for="NomorTelepon" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Peran" class="form-label fw-semibold">Hak Akses Peran (Role) <span class="text-danger">*</span></label>
+                            <select asp-for="Peran" asp-items="ViewBag.DaftarPeran" class="form-select" id="selectPeran">
+                                <option value="">-- Pilih Peran --</option>
+                            </select>
+                            <span asp-validation-for="Peran" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12" id="divPerusahaan">
+                            <label asp-for="PerusahaanId" class="form-label fw-semibold">Afiliasi Perusahaan (Tenant)</label>
+                            <select asp-for="PerusahaanId" asp-items="ViewBag.DaftarPerusahaan" class="form-select">
+                                <option value="">-- Pilih Perusahaan (Kosongkan jika SuperAdmin) --</option>
+                            </select>
+                            <span asp-validation-for="PerusahaanId" class="text-danger small"></span>
+                            <div class="small text-muted mt-1">Akun peran SuperAdmin berada di tingkat Platform Global tanpa terikat satu perusahaan.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="KataSandi" class="form-label fw-semibold">Kata Sandi Awal <span class="text-danger">*</span></label>
+                            <input asp-for="KataSandi" type="password" class="form-control" placeholder="Minimal 6 karakter" />
+                            <span asp-validation-for="KataSandi" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="KonfirmasiKataSandi" class="form-label fw-semibold">Konfirmasi Kata Sandi <span class="text-danger">*</span></label>
+                            <input asp-for="KonfirmasiKataSandi" type="password" class="form-control" placeholder="Ketik ulang kata sandi" />
+                            <span asp-validation-for="KonfirmasiKataSandi" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch mt-2">
+                                <input asp-for="StatusAktif" class="form-check-input" type="checkbox" id="switchAktif" />
+                                <label class="form-check-label fw-semibold text-dark" for="switchAktif">Status Akun Aktif (Dapat Login)</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                        <a asp-action="Index" class="btn btn-light">Batal</a>
+                        <button type="submit" class="btn btn-success text-white px-4">
+                            <i data-lucide="check" class="me-1" style="width:16px;height:16px;display:inline-block;vertical-align:text-bottom;"></i>
+                            Simpan Pengguna
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

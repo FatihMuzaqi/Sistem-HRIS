@@ -1,0 +1,85 @@
+@model SistemHRD.ViewModels.FormPerusahaanViewModel
+@{
+    ViewData["Title"] = "Ubah Perusahaan";
+    Layout = "_Layout";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex align-items-center justify-content-between pb-3 mb-4 border-bottom">
+            <div>
+                <h4 class="fw-bold mb-1 text-dark">
+                    <i data-lucide="edit-3" class="me-2 text-primary" style="width:24px;height:24px;display:inline-block;vertical-align:text-bottom;"></i>
+                    Ubah Data Perusahaan
+                </h4>
+                <div class="text-muted small">Perbarui data profil dan status penyewa: <strong>@Model.NamaPerusahaan</strong></div>
+            </div>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i data-lucide="arrow-left" class="me-1" style="width:16px;height:16px;display:inline-block;vertical-align:text-bottom;"></i>
+                Kembali
+            </a>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <form asp-action="Ubah" asp-route-id="@Model.Id" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label asp-for="KodePerusahaan" class="form-label fw-semibold">Kode Perusahaan <span class="text-danger">*</span></label>
+                            <input asp-for="KodePerusahaan" class="form-control" />
+                            <span asp-validation-for="KodePerusahaan" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-8">
+                            <label asp-for="NamaPerusahaan" class="form-label fw-semibold">Nama Resmi Perusahaan <span class="text-danger">*</span></label>
+                            <input asp-for="NamaPerusahaan" class="form-control" />
+                            <span asp-validation-for="NamaPerusahaan" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Email" class="form-label fw-semibold">Email Kontak Resmi</label>
+                            <input asp-for="Email" type="email" class="form-control" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="NomorTelepon" class="form-label fw-semibold">Nomor Telepon Kantor</label>
+                            <input asp-for="NomorTelepon" class="form-control" />
+                            <span asp-validation-for="NomorTelepon" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="NPWP" class="form-label fw-semibold">Nomor Pokok Wajib Pajak (NPWP)</label>
+                            <input asp-for="NPWP" class="form-control" />
+                            <span asp-validation-for="NPWP" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Website" class="form-label fw-semibold">Website Perusahaan</label>
+                            <input asp-for="Website" class="form-control" />
+                            <span asp-validation-for="Website" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Alamat" class="form-label fw-semibold">Alamat Kantor Pusat</label>
+                            <textarea asp-for="Alamat" class="form-control" rows="3"></textarea>
+                            <span asp-validation-for="Alamat" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch mt-2">
+                                <input asp-for="StatusAktif" class="form-check-input" type="checkbox" id="switchAktif" />
+                                <label class="form-check-label fw-semibold text-dark" for="switchAktif">Status Aktif Operasional Tenant</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                        <a asp-action="Index" class="btn btn-light">Batal</a>
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i data-lucide="check" class="me-1" style="width:16px;height:16px;display:inline-block;vertical-align:text-bottom;"></i>
+                            Simpan Perubahan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

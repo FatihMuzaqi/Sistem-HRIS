@@ -24,19 +24,19 @@
         @if (User.IsInRole(NamaPeran.SuperAdmin))
         {
             <div class="menu-category">Platform SuperAdmin</div>
-            <a href="#" class="nav-link-item">
+            <a asp-controller="Perusahaan" asp-action="Index" class="nav-link-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Perusahaan" ? "active" : "")">
                 <i data-lucide="building-2"></i>
                 <span>Kelola Perusahaan</span>
             </a>
-            <a href="#" class="nav-link-item">
+            <a asp-controller="KelolaPengguna" asp-action="Index" class="nav-link-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "KelolaPengguna" ? "active" : "")">
                 <i data-lucide="users-2"></i>
                 <span>Kelola Pengguna</span>
             </a>
-            <a href="#" class="nav-link-item">
+            <a asp-controller="AuditLog" asp-action="Index" class="nav-link-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "AuditLog" ? "active" : "")">
                 <i data-lucide="file-clock"></i>
                 <span>Log Audit Platform</span>
             </a>
-            <a href="#" class="nav-link-item">
+            <a asp-controller="Pengaturan" asp-action="Index" class="nav-link-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Pengaturan" ? "active" : "")">
                 <i data-lucide="settings"></i>
                 <span>Pengaturan Sistem</span>
             </a>

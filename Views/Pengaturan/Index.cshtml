@@ -1,0 +1,176 @@
+@model SistemHRD.ViewModels.PengaturanSistemViewModel
+@{
+    ViewData["Title"] = "Pengaturan Sistem";
+    Layout = "_Layout";
+}
+
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between pb-3 mb-4 border-bottom">
+    <div>
+        <h4 class="fw-bold mb-1 text-dark">
+            <i data-lucide="settings" class="me-2 text-primary" style="width:24px;height:24px;display:inline-block;vertical-align:text-bottom;"></i>
+            Pengaturan & Konfigurasi Sistem
+        </h4>
+        <div class="text-muted small">
+            Monitoring infrastruktur runtime, arsitektur multi-tenant, parameter keamanan platform, dan status server.
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Informasi Lingkungan & Status Runtime -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3 border-bottom d-flex align-items-center gap-2">
+                <i data-lucide="server" class="text-success" style="width:18px;height:18px;"></i>
+                <h6 class="fw-bold mb-0 text-dark">Status Infrastruktur & Server</h6>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <span class="text-muted small d-block">Nama Aplikasi:</span>
+                        <span class="fw-bold text-dark">@Model.NamaAplikasi</span>
+                    </div>
+                    <div class="col-sm-6">
+                        <span class="text-muted small d-block">Versi Rilis:</span>
+                        <span class="badge bg-emerald text-white">@Model.VersiAplikasi</span>
+                    </div>
+                    <div class="col-12 border-top pt-2">
+                        <span class="text-muted small d-block">Framework & OS Runtime:</span>
+                        <span class="fw-semibold text-dark">@Model.FrameworkVersion</span>
+                    </div>
+                    <div class="col-sm-6">
+                        <span class="text-muted small d-block">Database Engine:</span>
+                        <span class="fw-semibold text-dark">@Model.DatabaseEngine</span>
+                    </div>
+                    <div class="col-sm-6">
+                        <span class="text-muted small d-block">Status Database:</span>
+                        <span class="badge bg-success">@Model.StatusKoneksiDatabase</span>
+                    </div>
+                    <div class="col-12 border-top pt-2">
+                        <span class="text-muted small d-block">Pola Arsitektur:</span>
+                        <span class="fw-semibold text-dark">@Model.ArsitekturSistem</span>
+                    </div>
+                    <div class="col-sm-6">
+                        <span class="text-muted small d-block">Zona Waktu:</span>
+                        <span class="fw-semibold text-dark">@Model.TimeZoneInfo</span>
+                    </div>
+                    <div class="col-sm-6">
+                        <span class="text-muted small d-block">Waktu Server Saat Ini:</span>
+                        <code class="text-dark">@Model.ServerTime</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ringkasan Statistik Database Platform -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3 border-bottom d-flex align-items-center gap-2">
+                <i data-lucide="database" class="text-primary" style="width:18px;height:18px;"></i>
+                <h6 class="fw-bold mb-0 text-dark">Kapasitas & Data Platform Global</h6>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded text-center">
+                            <i data-lucide="building-2" class="text-success mb-1" style="width:24px;height:24px;"></i>
+                            <div class="fs-4 fw-bold text-dark">@Model.TotalPerusahaanTerdaftar</div>
+                            <div class="text-muted small">Perusahaan (Tenant)</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded text-center">
+                            <i data-lucide="users-2" class="text-primary mb-1" style="width:24px;height:24px;"></i>
+                            <div class="fs-4 fw-bold text-dark">@Model.TotalPenggunaSistem</div>
+                            <div class="text-muted small">Akun Pengguna Sistem</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded text-center">
+                            <i data-lucide="users" class="text-info mb-1" style="width:24px;height:24px;"></i>
+                            <div class="fs-4 fw-bold text-dark">@Model.TotalKaryawanPlatform</div>
+                            <div class="text-muted small">Master Karyawan</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded text-center">
+                            <i data-lucide="file-clock" class="text-warning mb-1" style="width:24px;height:24px;"></i>
+                            <div class="fs-4 fw-bold text-dark">@Model.TotalAuditLogTercatat</div>
+                            <div class="text-muted small">Log Audit Tercatat</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kebijakan Keamanan & Autentikasi -->
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 border-bottom d-flex align-items-center gap-2">
+                <i data-lucide="shield-check" class="text-warning" style="width:18px;height:18px;"></i>
+                <h6 class="fw-bold mb-0 text-dark">Kebijakan Autentikasi & Keamanan ASP.NET Core Identity</h6>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Simpan" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="row g-4">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Batas Percobaan Gagal Login (Lockout)</label>
+                            <div class="input-group">
+                                <input type="number" asp-for="MaxLoginAttempts" class="form-control" readonly />
+                                <span class="input-group-text">kali</span>
+                            </div>
+                            <div class="small text-muted mt-1">Akun dikunci sementara jika gagal login berturut-turut.</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Durasi Penguncian Akun</label>
+                            <div class="input-group">
+                                <input type="number" asp-for="LockoutDurationMinutes" class="form-control" readonly />
+                                <span class="input-group-text">menit</span>
+                            </div>
+                            <div class="small text-muted mt-1">Lama waktu akun dinonaktifkan sementara saat terkena lockout.</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Panjang Minimal Kata Sandi</label>
+                            <div class="input-group">
+                                <input type="number" asp-for="RequiredLength" class="form-control" readonly />
+                                <span class="input-group-text">karakter</span>
+                            </div>
+                            <div class="small text-muted mt-1">Standar kompleksitas kata sandi ASP.NET Core Identity.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light rounded">
+                                <div class="form-check form-switch mb-2">
+                                    <input class="form-check-input" type="checkbox" asp-for="RequireDigit" checked disabled />
+                                    <label class="form-check-label fw-semibold text-dark">Wajib Mengandung Angka (0-9)</label>
+                                </div>
+                                <div class="form-check form-switch mb-0">
+                                    <input class="form-check-input" type="checkbox" asp-for="RequireNonAlphanumeric" checked disabled />
+                                    <label class="form-check-label fw-semibold text-dark">Wajib Mengandung Karakter Khusus / Simbol</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light rounded">
+                                <div class="form-check form-switch mb-2">
+                                    <input class="form-check-input" type="checkbox" asp-for="StatusMaintenance" id="switchMaint" />
+                                    <label class="form-check-label fw-semibold text-dark" for="switchMaint">Mode Pemeliharaan Platform (Maintenance Mode)</label>
+                                </div>
+                                <div class="small text-muted">Ketika diaktifkan, hanya SuperAdmin yang diizinkan mengakses aplikasi.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end mt-4 pt-3 border-top">
+                        <button type="submit" class="btn btn-success text-white px-4">
+                            <i data-lucide="save" class="me-1" style="width:16px;height:16px;display:inline-block;vertical-align:text-bottom;"></i>
+                            Simpan Parameter Pengaturan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

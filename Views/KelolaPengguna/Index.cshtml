@@ -1,0 +1,210 @@
+@model List<SistemHRD.ViewModels.PenggunaListItemViewModel>
+@{
+    ViewData["Title"] = "Kelola Pengguna";
+    Layout = "_Layout";
+}
+
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between pb-3 mb-4 border-bottom">
+    <div>
+        <h4 class="fw-bold mb-1 text-dark">
+            <i data-lucide="users-2" class="me-2 text-primary" style="width:24px;height:24px;display:inline-block;vertical-align:text-bottom;"></i>
+            Kelola Pengguna Sistem
+        </h4>
+        <div class="text-muted small">
+            Manajemen seluruh akun pengguna, hak akses peran (RBAC), penugasan tenant perusahaan, dan keamanan akun.
+        </div>
+    </div>
+    <div class="mt-3 mt-md-0 d-flex gap-2">
+        <a asp-action="Tambah" class="btn btn-success text-white">
+            <i data-lucide="user-plus" class="me-1" style="width:16px;height:16px;display:inline-block;vertical-align:text-bottom;"></i>
+            Tambah Pengguna
+        </a>
+    </div>
+</div>
+
+<!-- Filter Pencarian -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-3">
+        <form method="get" asp-action="Index" class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0">
+                        <i data-lucide="search" class="text-muted" style="width:16px;height:16px;"></i>
+                    </span>
+                    <input type="text" name="kataKunci" value="@ViewBag.KataKunci" class="form-control border-start-0" placeholder="Cari nama, email, atau no telepon..." />
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select name="peran" asp-items="ViewBag.DaftarPeranFilter" class="form-select">
+                    <option value="">-- Semua Peran / Role --</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="perusahaanId" asp-items="ViewBag.DaftarPerusahaanFilter" class="form-select">
+                    <option value="">-- Semua Perusahaan --</option>
+                </select>
+            </div>
+            <div class="col-md-1 d-grid">
+                <button type="submit" class="btn btn-outline-success">
+                    Filter
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tabel Pengguna -->
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+        <h6 class="fw-bold mb-0 text-dark">Daftar Akun Pengguna</h6>
+        <span class="badge bg-light text-muted fw-normal">@Model.Count Akun</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light text-muted small">
+                    <tr>
+                        <th>NAMA LENGKAP</th>
+                        <th>EMAIL & KONTAK</th>
+                        <th>PERAN (ROLE)</th>
+                        <th>PERUSAHAAN</th>
+                        <th>STATUS</th>
+                        <th class="text-end">AKSI</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        @foreach (var user in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="fw-bold text-dark">@user.NamaLengkap</div>
+                                    <div class="text-muted small">Terdaftar: @user.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</div>
+                                </td>
+                                <td>
+                                    <div><code>@user.Email</code></div>
+                                    <div class="text-muted small">@(user.NomorTelepon ?? "-")</div>
+                                </td>
+                                <td>
+                                    @switch (user.Peran)
+                                    {
+                                        case SistemHRD.Common.Constants.NamaPeran.SuperAdmin:
+                                            <span class="badge bg-dark">SuperAdmin</span>
+                                            break;
+                                        case SistemHRD.Common.Constants.NamaPeran.HRD:
+                                            <span class="badge bg-success">HRD</span>
+                                            break;
+                                        case SistemHRD.Common.Constants.NamaPeran.Manager:
+                                            <span class="badge bg-primary">Manager</span>
+                                            break;
+                                        case SistemHRD.Common.Constants.NamaPeran.Finance:
+                                            <span class="badge bg-warning text-dark">Finance</span>
+                                            break;
+                                        default:
+                                            <span class="badge bg-secondary">Karyawan</span>
+                                            break;
+                                    }
+                                </td>
+                                <td>
+                                    @if (user.PerusahaanId.HasValue)
+                                    {
+                                        <div class="fw-semibold text-dark">@user.NamaPerusahaan</div>
+                                        <div class="text-muted small"><code>@user.KodePerusahaan</code></div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted fst-italic">Platform Global</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (user.StatusAktif)
+                                    {
+                                        <span class="badge bg-success">Aktif</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Nonaktif</span>
+                                    }
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <button type="button" class="btn btn-sm btn-outline-warning me-1" title="Reset Kata Sandi"
+                                            onclick="bukaModalResetPassword('@user.Id', '@user.NamaLengkap')">
+                                        <i data-lucide="key" style="width:14px;height:14px;display:inline-block;"></i>
+                                    </button>
+                                    <a asp-action="Ubah" asp-route-id="@user.Id" class="btn btn-sm btn-outline-primary me-1" title="Ubah Pengguna">
+                                        <i data-lucide="edit-3" style="width:14px;height:14px;display:inline-block;"></i>
+                                    </a>
+                                    <form asp-action="ToggleStatus" asp-route-id="@user.Id" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm @(user.StatusAktif ? "btn-outline-secondary" : "btn-outline-success") me-1" title="@(user.StatusAktif ? "Nonaktifkan" : "Aktifkan")">
+                                            <i data-lucide="@(user.StatusAktif ? "user-x" : "user-check")" style="width:14px;height:14px;display:inline-block;"></i>
+                                        </button>
+                                    </form>
+                                    <form asp-action="Hapus" asp-route-id="@user.Id" method="post" class="d-inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus akun pengguna ini?');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus Pengguna">
+                                            <i data-lucide="trash-2" style="width:14px;height:14px;display:inline-block;"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i data-lucide="users" class="d-block mx-auto mb-2 text-muted" style="width:36px;height:36px;"></i>
+                                Belum ada data pengguna yang sesuai kriteria.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Reset Kata Sandi -->
+<div class="modal fade" id="modalResetPassword" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="ResetPassword" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="resetPenggunaId" name="PenggunaId" />
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Reset Kata Sandi Pengguna</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted small">
+                        Atur kata sandi baru untuk akun: <strong id="resetNamaPengguna" class="text-dark"></strong>
+                    </p>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Kata Sandi Baru <span class="text-danger">*</span></label>
+                        <input type="password" name="KataSandiBaru" class="form-control" required minlength="6" placeholder="Minimal 6 karakter" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Konfirmasi Kata Sandi Baru <span class="text-danger">*</span></label>
+                        <input type="password" name="KonfirmasiKataSandiBaru" class="form-control" required minlength="6" placeholder="Ketik ulang kata sandi baru" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-warning text-dark fw-semibold">Reset Kata Sandi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function bukaModalResetPassword(id, nama) {
+            document.getElementById('resetPenggunaId').value = id;
+            document.getElementById('resetNamaPengguna').innerText = nama;
+            new bootstrap.Modal(document.getElementById('modalResetPassword')).show();
+        }
+    </script>
+}
