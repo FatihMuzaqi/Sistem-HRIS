@@ -413,9 +413,9 @@
 </div>
 
 <!-- Modal Kembalikan Aset -->
-@if (Model.RiwayatPenyerahan.Any(p => p.StatusPeminjaman == "Aktif"))
+@if (Model.RiwayatPenyerahan.Any(p => p.StatusPeminjaman == "Aktif" || p.StatusPeminjaman == "Digunakan"))
 {
-    var penyerahanAktif = Model.RiwayatPenyerahan.First(p => p.StatusPeminjaman == "Aktif");
+    var penyerahanAktif = Model.RiwayatPenyerahan.First(p => p.StatusPeminjaman == "Aktif" || p.StatusPeminjaman == "Digunakan");
     <div class="modal fade" id="modalKembalikanAset" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">

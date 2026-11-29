@@ -120,7 +120,7 @@ if ($locProgram -match '/Pelatihan/DetailProgram/([a-fA-F0-9-]+)') {
 # 2.4 Detail Program & Daftarkan Peserta
 Report-Test "Dapatkan ID Program Pelatihan Baru" ($programId -ne $null, "ID: $programId")
 $detailProgram = Invoke-WebRequest -Uri "$BaseUrl/Pelatihan/DetailProgram/$programId" -WebSession $sessionHrd -UseBasicParsing
-Report-Test "Akses Detail Program Pelatihan (HTTP 200)" ($detailProgram.StatusCode -eq 200 -and $detailProgram.Content -match "Advanced Cloud & DevOps Engineering")
+Report-Test "Akses Detail Program Pelatihan (HTTP 200)" ($detailProgram.StatusCode -eq 200 -and ($detailProgram.Content -match "Advanced Cloud &amp; DevOps Engineering" -or $detailProgram.Content -match "Advanced Cloud & DevOps Engineering"))
 
 # Ambil KaryawanId Rian Pratama dari dropdown
 $karyawanId = $null

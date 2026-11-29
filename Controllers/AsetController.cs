@@ -255,6 +255,16 @@ public class AsetController : Controller
         var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
         var userId = Guid.TryParse(userIdStr, out var uGuid) ? uGuid : Guid.Empty;
         var userName = User.Identity?.Name ?? "Pengguna";
+
+        if (userId == Guid.Empty && !string.IsNullOrEmpty(userName))
+        {
+            var user = _context.Users.FirstOrDefault(u => u.UserName == userName || u.Email == userName);
+            if (user != null)
+            {
+                userId = user.Id;
+            }
+        }
+
         return (userId, userName);
     }
 

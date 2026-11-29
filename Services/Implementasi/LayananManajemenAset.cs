@@ -327,7 +327,7 @@ public class LayananManajemenAset : ILayananManajemenAset
                 TanggalPenyerahan = model.TanggalPenyerahan,
                 TanggalTargetPengembalian = model.TanggalTargetPengembalian,
                 KondisiSaatPenyerahan = model.KondisiSaatPenyerahan,
-                StatusPeminjaman = "Digunakan",
+                StatusPeminjaman = "Aktif",
                 KelengkapanAset = model.KelengkapanAset,
                 CatatanPenyerahan = model.CatatanPenyerahan,
                 DiserahkanOlehId = diserahkanOlehId

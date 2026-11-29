@@ -221,24 +221,37 @@ public class LayananLaporanPusat : ILayananLaporanPusat
         if (halaman < 1) halaman = 1;
         if (halaman > totalHalaman) halaman = totalHalaman;
 
-        var items = await query
+        var rawItems = await query
             .OrderByDescending(k => k.Tanggal)
             .ThenBy(k => k.Karyawan != null ? k.Karyawan.NamaLengkap : "")
             .Skip((halaman - 1) * ukuranHalaman)
             .Take(ukuranHalaman)
-            .Select(k => new BarisLaporanKehadiranViewModel
+            .Select(k => new
             {
-                Tanggal = k.Tanggal,
+                k.Tanggal,
                 NIK = k.Karyawan != null ? k.Karyawan.NomorIndukKaryawan : "-",
                 NamaKaryawan = k.Karyawan != null ? k.Karyawan.NamaLengkap : "-",
                 NamaDepartemen = k.Karyawan != null && k.Karyawan.Departemen != null ? k.Karyawan.Departemen.NamaDepartemen : "-",
-                JamMasuk = k.WaktuMasuk.HasValue ? k.WaktuMasuk.Value.TimeOfDay : null,
-                JamKeluar = k.WaktuPulang.HasValue ? k.WaktuPulang.Value.TimeOfDay : null,
+                k.WaktuMasuk,
+                k.WaktuPulang,
                 StatusKehadiran = k.Status.ToString(),
-                MenitKeterlambatan = k.MenitKeterlambatan,
-                TotalJamKerja = k.TotalJamKerja
+                k.MenitKeterlambatan,
+                k.TotalJamKerja
             })
             .ToListAsync();
+
+        var items = rawItems.Select(k => new BarisLaporanKehadiranViewModel
+        {
+            Tanggal = k.Tanggal,
+            NIK = k.NIK,
+            NamaKaryawan = k.NamaKaryawan,
+            NamaDepartemen = k.NamaDepartemen,
+            JamMasuk = k.WaktuMasuk.HasValue ? k.WaktuMasuk.Value.TimeOfDay : null,
+            JamKeluar = k.WaktuPulang.HasValue ? k.WaktuPulang.Value.TimeOfDay : null,
+            StatusKehadiran = k.StatusKehadiran,
+            MenitKeterlambatan = k.MenitKeterlambatan,
+            TotalJamKerja = k.TotalJamKerja
+        }).ToList();
 
         var totalHadir = await query.CountAsync(k => k.Status == StatusKehadiran.Hadir);
         var totalIzin = await query.CountAsync(k => k.Status == StatusKehadiran.Izin);
@@ -286,23 +299,35 @@ public class LayananLaporanPusat : ILayananLaporanPusat
         if (halaman < 1) halaman = 1;
         if (halaman > totalHalaman) halaman = totalHalaman;
 
-        var items = await query
+        var rawItems = await query
             .OrderByDescending(k => k.Tanggal)
             .ThenByDescending(k => k.MenitKeterlambatan)
             .Skip((halaman - 1) * ukuranHalaman)
             .Take(ukuranHalaman)
-            .Select(k => new BarisLaporanKeterlambatanViewModel
+            .Select(k => new
             {
-                Tanggal = k.Tanggal,
+                k.Tanggal,
                 NIK = k.Karyawan != null ? k.Karyawan.NomorIndukKaryawan : "-",
                 NamaKaryawan = k.Karyawan != null ? k.Karyawan.NamaLengkap : "-",
                 NamaDepartemen = k.Karyawan != null && k.Karyawan.Departemen != null ? k.Karyawan.Departemen.NamaDepartemen : "-",
-                JamJadwalMasuk = k.ShiftKerja != null ? k.ShiftKerja.JamMasuk : null,
-                JamRealisasiMasuk = k.WaktuMasuk.HasValue ? k.WaktuMasuk.Value.TimeOfDay : null,
-                MenitTerlambat = k.MenitKeterlambatan,
+                JamJadwalMasuk = k.ShiftKerja != null ? (TimeSpan?)k.ShiftKerja.JamMasuk : null,
+                k.WaktuMasuk,
+                k.MenitKeterlambatan,
                 EstimasiDenda = k.MenitKeterlambatan * 1000
             })
             .ToListAsync();
+
+        var items = rawItems.Select(k => new BarisLaporanKeterlambatanViewModel
+        {
+            Tanggal = k.Tanggal,
+            NIK = k.NIK,
+            NamaKaryawan = k.NamaKaryawan,
+            NamaDepartemen = k.NamaDepartemen,
+            JamJadwalMasuk = k.JamJadwalMasuk,
+            JamRealisasiMasuk = k.WaktuMasuk.HasValue ? k.WaktuMasuk.Value.TimeOfDay : null,
+            MenitTerlambat = k.MenitKeterlambatan,
+            EstimasiDenda = k.EstimasiDenda
+        }).ToList();
 
         var akumulasiMenit = await query.SumAsync(k => (int?)k.MenitKeterlambatan) ?? 0;
 
