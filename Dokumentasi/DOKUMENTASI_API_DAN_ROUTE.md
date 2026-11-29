@@ -28,14 +28,47 @@
 
 ---
 
-### 2.3 Modul Perusahaan (`PerusahaanController`)
+### 2.3 Modul Kelola Perusahaan (`PerusahaanController`)
 | HTTP Method | Route URL | Hak Akses | Deskripsi |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/Perusahaan` | `SuperAdmin` | Daftar seluruh perusahaan terdaftar (multi-tenant) |
-| `GET` | `/Perusahaan/Tambah` | `SuperAdmin` | Form pembuatan perusahaan baru |
-| `POST` | `/Perusahaan/Tambah` | `SuperAdmin` | Menyimpan perusahaan baru ke basis data |
-| `GET` | `/Perusahaan/Ubah/{id}` | `SuperAdmin`, `HRD` | Form pengubahan profil perusahaan |
-| `POST` | `/Perusahaan/Ubah/{id}` | `SuperAdmin`, `HRD` | Menyimpan perubahan data perusahaan |
+| `GET` | `/Perusahaan` | `SuperAdmin` | Daftar seluruh perusahaan terdaftar (multi-tenant), pencarian, metrik sebaran pengguna & karyawan |
+| `GET` | `/Perusahaan/Tambah` | `SuperAdmin` | Form pendaftaran perusahaan (tenant) baru |
+| `POST` | `/Perusahaan/Tambah` | `SuperAdmin` | Menyimpan perusahaan baru dengan validasi kode unik |
+| `GET` | `/Perusahaan/Ubah/{id}` | `SuperAdmin` | Form pengubahan profil dan status operasional perusahaan |
+| `POST` | `/Perusahaan/Ubah/{id}` | `SuperAdmin` | Menyimpan perubahan data perusahaan |
+| `GET` | `/Perusahaan/Detail/{id}` | `SuperAdmin` | Informasi detail profil penyewa, daftar akun pengguna terafiliasi, dan audit trail |
+| `POST` | `/Perusahaan/ToggleStatus/{id}` | `SuperAdmin` | Mengaktifkan atau menonaktifkan (suspend) penyewa perusahaan |
+| `POST` | `/Perusahaan/Hapus/{id}` | `SuperAdmin` | Menghapus (soft delete) perusahaan jika tidak memiliki data karyawan aktif |
+
+---
+
+### 2.3.1 Modul Kelola Pengguna Platform (`KelolaPenggunaController`)
+| HTTP Method | Route URL | Hak Akses | Deskripsi |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/KelolaPengguna` | `SuperAdmin` | Daftar seluruh akun pengguna di platform, filter peran (RBAC), filter tenant perusahaan |
+| `GET` | `/KelolaPengguna/Tambah` | `SuperAdmin` | Form pembuatan akun pengguna baru dengan pilihan peran dan penugasan tenant |
+| `POST` | `/KelolaPengguna/Tambah` | `SuperAdmin` | Mendaftarkan akun pengguna ke ASP.NET Core Identity & tabel relasi tenant |
+| `GET` | `/KelolaPengguna/Ubah/{id}` | `SuperAdmin` | Form edit profil pengguna, nomor telepon, perubahan peran, dan status akun |
+| `POST` | `/KelolaPengguna/Ubah/{id}` | `SuperAdmin` | Menyimpan perubahan akun pengguna dan sinkronisasi role Identity |
+| `POST` | `/KelolaPengguna/ResetPassword` | `SuperAdmin` | Reset kata sandi pengguna secara administratif oleh SuperAdmin |
+| `POST` | `/KelolaPengguna/ToggleStatus/{id}` | `SuperAdmin` | Mengaktifkan atau menonaktifkan status login akun pengguna |
+| `POST` | `/KelolaPengguna/Hapus/{id}` | `SuperAdmin` | Menghapus (soft delete) akun pengguna |
+
+---
+
+### 2.3.2 Modul Log Audit Platform (`AuditLogController`)
+| HTTP Method | Route URL | Hak Akses | Deskripsi |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/AuditLog` | `SuperAdmin` | Pemantauan jejak audit aktivitas platform, pencarian user/IP/aksi, filter tanggal & tenant, pagination |
+| `GET` | `/AuditLog/EksporCsv` | `SuperAdmin` | Ekspor seluruh rekam jejak audit log platform ke format file CSV ber-BOM UTF-8 |
+
+---
+
+### 2.3.3 Modul Pengaturan Sistem (`PengaturanController`)
+| HTTP Method | Route URL | Hak Akses | Deskripsi |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/Pengaturan` | `SuperAdmin` | Dashboard kesehatan runtime (.NET 10, MySQL, Kestrel, OS), statistik kapasitas, dan kebijakan keamanan Identity |
+| `POST` | `/Pengaturan/Simpan` | `SuperAdmin` | Memperbarui parameter pengaturan platform dan mencatat audit log |
 
 ---
 
