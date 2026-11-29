@@ -118,16 +118,16 @@ if ($locProgram -match '/Pelatihan/DetailProgram/([a-fA-F0-9-]+)') {
 }
 
 # 2.4 Detail Program & Daftarkan Peserta
-Report-Test "Dapatkan ID Program Pelatihan Baru" ($programId -ne $null, "ID: $programId")
+Report-Test "Dapatkan ID Program Pelatihan Baru" ($programId -ne $null) "ID: $programId"
 $detailProgram = Invoke-WebRequest -Uri "$BaseUrl/Pelatihan/DetailProgram/$programId" -WebSession $sessionHrd -UseBasicParsing
 Report-Test "Akses Detail Program Pelatihan (HTTP 200)" ($detailProgram.StatusCode -eq 200 -and ($detailProgram.Content -match "Advanced Cloud &amp; DevOps Engineering" -or $detailProgram.Content -match "Advanced Cloud & DevOps Engineering"))
 
 # Ambil KaryawanId Rian Pratama dari dropdown
 $karyawanId = $null
-if ($detailProgram.Content -match '<option value="([a-fA-F0-9-]+)">[^<]*KRY001') {
+if ($detailProgram.Content -match '<option value="([a-fA-F0-9-]+)">[^<]*Rian Pratama') {
     $karyawanId = $matches[1]
 }
-Report-Test "Dapatkan KaryawanId Rian Pratama" ($karyawanId -ne $null, "KaryawanId: $karyawanId")
+Report-Test "Dapatkan KaryawanId Rian Pratama" ($karyawanId -ne $null) "KaryawanId: $karyawanId"
 
 # 2.5 Daftarkan Peserta
 $tokenDaftar = Dapatkan-Token $detailProgram.Content
@@ -146,7 +146,7 @@ $pesertaId = $null
 if ($detailAfterEnroll.Content -match "bukaModalNilai\('([a-fA-F0-9-]+)'") {
     $pesertaId = $matches[1]
 }
-Report-Test "Dapatkan PesertaId Terdaftar" ($pesertaId -ne $null, "PesertaId: $pesertaId")
+Report-Test "Dapatkan PesertaId Terdaftar" ($pesertaId -ne $null) "PesertaId: $pesertaId"
 
 $tokenNilai = Dapatkan-Token $detailAfterEnroll.Content
 $bodyUpdateNilai = @{
@@ -166,7 +166,7 @@ $sertifikatId = $null
 if ($detailAfterPass.Content -match '/Pelatihan/Sertifikat/([a-fA-F0-9-]+)') {
     $sertifikatId = $matches[1]
 }
-Report-Test "Sertifikat Kelulusan Resmi Otomatis Terbit" ($sertifikatId -ne $null, "SertifikatId: $sertifikatId")
+Report-Test "Sertifikat Kelulusan Resmi Otomatis Terbit" ($sertifikatId -ne $null) "SertifikatId: $sertifikatId"
 
 if ($sertifikatId) {
     $resSertifikat = Invoke-WebRequest -Uri "$BaseUrl/Pelatihan/Sertifikat/$sertifikatId" -WebSession $sessionHrd -UseBasicParsing
@@ -212,7 +212,7 @@ $asetId = $null
 if ($locAset -match '/Aset/DetailAset/([a-fA-F0-9-]+)') {
     $asetId = $matches[1]
 }
-Report-Test "Dapatkan ID Aset Inventaris Baru" ($asetId -ne $null, "AsetId: $asetId")
+Report-Test "Dapatkan ID Aset Inventaris Baru" ($asetId -ne $null) "AsetId: $asetId"
 
 # 3.4 Detail Aset
 $detailAset = Invoke-WebRequest -Uri "$BaseUrl/Aset/DetailAset/$asetId" -WebSession $sessionHrd -UseBasicParsing
@@ -243,7 +243,7 @@ $penyerahanId = $null
 if ($detailAfterSerah.Content -match 'name="PenyerahanAsetId"\s+value="([a-fA-F0-9-]+)"') {
     $penyerahanId = $matches[1]
 }
-Report-Test "Dapatkan PenyerahanAsetId Aktif" ($penyerahanId -ne $null, "PenyerahanId: $penyerahanId")
+Report-Test "Dapatkan PenyerahanAsetId Aktif" ($penyerahanId -ne $null) "PenyerahanId: $penyerahanId"
 
 $tokenKembali = Dapatkan-Token $detailAfterSerah.Content
 $bodyKembali = @{
