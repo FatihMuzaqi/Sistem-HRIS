@@ -35,4 +35,10 @@ public class TenantMiddleware
 
         await _next(context);
     }
+
+    public async Coba(HttpContext context, ILayananTenant layananTenant)
+    {
+        
+    
+    }
 }
