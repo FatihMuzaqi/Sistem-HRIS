@@ -1,4 +1,4 @@
-# ROADMAP PENGEMBANGAN SISTEMHRD (.NET 10 MVC)
+# ROADMAP PENGEMBANGAN SISTEMHRD (.NET MVC)
 
 Dokumen ini memuat roadmap pengembangan bertahap sistem HRIS enterprise **SistemHRD**. Pendekatan bertahap memastikan setiap modul teruji, stabil, dan terintegrasi sebelum melanjutkan ke modul berikutnya.
 
@@ -6,22 +6,23 @@ Dokumen ini memuat roadmap pengembangan bertahap sistem HRIS enterprise **Sistem
 
 ## 📌 Status Fase Pengembangan
 
-| Fase | Nama Fase & Fokus | Estimasi Cakupan | Status |
-| :---: | :--- | :--- | :---: |
-| **Fase 0** | **Analisis Workspace & Fondasi Awal** | Setup project .NET 10 MVC, EF Core, struktur folder, dokumentasi | ✅ Selesai |
-| **Fase 1** | **Arsitektur Database & Entity Modeling** | Desain tabel, entitas EF Core, relasi, Fluent API, migrations, seeder | ⏳ Siap Dikerjakan |
-| **Fase 2** | **Autentikasi, Otorisasi (RBAC) & Layout Admin** | Login, logout, manajemen role, UI Admin Template & dashboard shell | ⏳ Menunggu |
-| **Fase 3** | **Modul Data Master & Manajemen Karyawan** | Departemen, jabatan, master karyawan, profil, upload dokumen | ⏳ Menunggu |
-| **Fase 4** | **Modul Presensi (Attendance) & Manajemen Cuti** | Clock in/out, rekap absensi, pengajuan cuti, approval workflow | ⏳ Menunggu |
-| **Fase 5** | **Modul Payroll (Penggajian) & Kompensasi** | Struktur gaji, kalkulasi tunjangan/potongan, BPJS, PPh 21, slip gaji | ⏳ Menunggu |
-| **Fase 6** | **Pelaporan, Analitik & Ekspor Data (Excel/PDF)** | Rekapitulasi laporan HR, audit log, visualisasi grafik, ekspor | ⏳ Menunggu |
-| **Fase 7** | **Testing, Hardening Keamanan & Finalisasi** | Unit testing, validasi keamanan, optimasi query, panduan deployment | ⏳ Menunggu |
+|    Fase    | Nama Fase & Fokus                                 | Estimasi Cakupan                                                      |       Status       |
+| :--------: | :------------------------------------------------ | :-------------------------------------------------------------------- | :----------------: |
+| **Fase 0** | **Analisis Workspace & Fondasi Awal**             | Setup project .NET 10 MVC, EF Core, struktur folder, dokumentasi      |     ✅ Selesai     |
+| **Fase 1** | **Arsitektur Database & Entity Modeling**         | Desain tabel, entitas EF Core, relasi, Fluent API, migrations, seeder | ⏳ Siap Dikerjakan |
+| **Fase 2** | **Autentikasi, Otorisasi (RBAC) & Layout Admin**  | Login, logout, manajemen role, UI Admin Template & dashboard shell    |    ⏳ Menunggu     |
+| **Fase 3** | **Modul Data Master & Manajemen Karyawan**        | Departemen, jabatan, master karyawan, profil, upload dokumen          |    ⏳ Menunggu     |
+| **Fase 4** | **Modul Presensi (Attendance) & Manajemen Cuti**  | Clock in/out, rekap absensi, pengajuan cuti, approval workflow        |    ⏳ Menunggu     |
+| **Fase 5** | **Modul Payroll (Penggajian) & Kompensasi**       | Struktur gaji, kalkulasi tunjangan/potongan, BPJS, PPh 21, slip gaji  |    ⏳ Menunggu     |
+| **Fase 6** | **Pelaporan, Analitik & Ekspor Data (Excel/PDF)** | Rekapitulasi laporan HR, audit log, visualisasi grafik, ekspor        |    ⏳ Menunggu     |
+| **Fase 7** | **Testing, Hardening Keamanan & Finalisasi**      | Unit testing, validasi keamanan, optimasi query, panduan deployment   |    ⏳ Menunggu     |
 
 ---
 
 ## 📋 Rincian Tahapan & Deliverables
 
 ### ✅ FASE 0 — Analisis Workspace & Fondasi Awal (SELESAI)
+
 - [x] Analisis kesiapan workspace dan lingkungan development.
 - [x] Pemeriksaan versi .NET SDK (`.NET 10.0.404`) dan runtime ASP.NET Core (`10.0.15`).
 - [x] Inisialisasi project ASP.NET Core 10 MVC (`SistemHRD.csproj` & `SistemHRD.slnx`).
@@ -36,6 +37,7 @@ Dokumen ini memuat roadmap pengembangan bertahap sistem HRIS enterprise **Sistem
 ---
 
 ### ⏳ FASE 1 — Arsitektur Database & Entity Modeling
+
 - [ ] **Desain Entitas Inti**:
   - `User`, `Role`, `UserRole` (Autentikasi & RBAC).
   - `Department`, `Position` (Master Struktur Organisasi).
@@ -53,6 +55,7 @@ Dokumen ini memuat roadmap pengembangan bertahap sistem HRIS enterprise **Sistem
 ---
 
 ### ⏳ FASE 2 — Autentikasi, Otorisasi (RBAC) & Layout Admin
+
 - [ ] Implementasi sistem autentikasi cookie berbasis claims atau ASP.NET Core Identity.
 - [ ] Halaman Login & Logout dengan proteksi CSRF dan validasi kredensial.
 - [ ] Middleware otorisasi berbasis Role (`SuperAdmin`, `HRAdmin`, `Manager`, `Employee`).
@@ -62,6 +65,7 @@ Dokumen ini memuat roadmap pengembangan bertahap sistem HRIS enterprise **Sistem
 ---
 
 ### ⏳ FASE 3 — Modul Data Master & Manajemen Karyawan
+
 - [ ] **CRUD Master Departemen & Jabatan**:
   - Validasi kode unik, nama, status aktif.
 - [ ] **CRUD Data Karyawan**:
@@ -73,6 +77,7 @@ Dokumen ini memuat roadmap pengembangan bertahap sistem HRIS enterprise **Sistem
 ---
 
 ### ⏳ FASE 4 — Modul Presensi & Manajemen Cuti
+
 - [ ] **Presensi / Kehadiran**:
   - Pencatatan Clock In dan Clock Out harian.
   - Perhitungan otomatis keterlambatan (late check-in) dan jam kerja efektif.
@@ -86,6 +91,7 @@ Dokumen ini memuat roadmap pengembangan bertahap sistem HRIS enterprise **Sistem
 ---
 
 ### ⏳ FASE 5 — Modul Payroll (Penggajian) & Kompensasi
+
 - [ ] Formula kalkulasi gaji pokok dan tunjangan tetap/variabel.
 - [ ] Kalkulasi potongan otomatis: BPJS Ketenagakerjaan, BPJS Kesehatan, keterlambatan.
 - [ ] Kalkulasi upah lembur berdasarkan rekap presensi.
@@ -95,6 +101,7 @@ Dokumen ini memuat roadmap pengembangan bertahap sistem HRIS enterprise **Sistem
 ---
 
 ### ⏳ FASE 6 — Pelaporan, Analitik & Ekspor Data
+
 - [ ] Dashboard analitik HR (Grafik tren kehadiran, rasio cuti, headcount karyawan).
 - [ ] Fitur ekspor laporan presensi karyawan ke format Excel (.xlsx) dan PDF.
 - [ ] Fitur ekspor rekapitulasi payroll bulanan dan daftar transfer bank.
@@ -103,6 +110,7 @@ Dokumen ini memuat roadmap pengembangan bertahap sistem HRIS enterprise **Sistem
 ---
 
 ### ⏳ FASE 7 — Testing, Hardening & Finalisasi
+
 - [ ] Unit testing logika kalkulasi payroll dan kuota cuti.
 - [ ] Security hardening (Header keamanan HTTP, Anti-XSS, SQL Injection prevention via EF Core Parameterization).
 - [ ] Optimasi query database (Indexing, AsNoTracking pada query read-only).
