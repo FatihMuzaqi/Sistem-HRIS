@@ -1,4 +1,4 @@
-# ROADMAP PENGEMBANGAN SISTEMHRD (.NET MVC)
+# ROADMAP PENGEMBANGAN SISTEMHRD (.NET 10 MVC)
 
 Dokumen ini memuat roadmap pengembangan bertahap sistem HRIS enterprise **SistemHRD**. Pendekatan bertahap memastikan setiap modul teruji, stabil, dan terintegrasi sebelum melanjutkan ke modul berikutnya.
 
